@@ -839,9 +839,17 @@ async function editModeUnavailable(error) {
   throw error;
 }
 
+// The editorHosts config names the hostnames that offer the editor - one server can answer several.
+// null offers it on all of them, an empty list on none.
+function editorIsOffered() {
+  return config.editorHosts === null || asArray(config.editorHosts).includes(location.hostname);
+}
+
 // Resolves to whether edit mode is available: false means the editor could not be fetched, which
 // the user has been told about and can retry - the callers must not go on to use it.
 async function loadEditMode() {
+  if(!editorIsOffered())
+    return false;
   if(edit === null) {
     $('body').classList.add('loadingEditMode');
     let editmode;
@@ -929,6 +937,9 @@ onLoad(function() {
   on('#pileOverlay', 'click', e=>e.target.id=='pileOverlay'&&showOverlay());
 
   on('#gridOverlay', 'click', e=>e.target.id=='gridOverlay'&&showOverlay());
+
+  if(!editorIsOffered())
+    removeFromDOM($('#editButton'));
 
   on('#toolbar > img', 'click', e=>$('#statesButton').click());
 

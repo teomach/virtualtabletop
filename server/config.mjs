@@ -11,6 +11,7 @@ const clientConfigKeys = [
   'allowPublicLibraryEdits',
   'betaServers',
   'customTab',
+  'editorHosts',
   'libraries',
   'roomNamesCaseSensitive',
   'serverName',

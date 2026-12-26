@@ -10,6 +10,7 @@
 
   "roomNamesCaseSensitive": true,
   "allowPublicLibraryEdits": false,
+  "editorHosts": null,
   "adminURL": null,
 
   "directories": {
