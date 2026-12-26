@@ -273,7 +273,7 @@ body.orientationMismatch:not(.lightsOff,.jsonEdit)::after {
       width: var(--toolbarSize);
       height: 100%;
 
-      --toolbarColor: var(--VTTblue);
+      --toolbarColor: #5f2462;
       --toolbarTextColor: #fff;
       --toolbarArrowSize: 24px;
       background: var(--toolbarColor);
