@@ -14,6 +14,10 @@ const filename = dirname + '.json';
 const linkStatus = fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename)) : {};
 
 async function downloadLink(link) {
+  // the link can name this server itself, past whatever proxy guards its routes
+  if(Config.limitsEditing())
+    throw new Logging.UserError(403, 'This server does not load games from links.');
+
   link = link.replace(/#.*/, '');
 
   let requestEtag = null;

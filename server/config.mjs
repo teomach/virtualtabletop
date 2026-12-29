@@ -45,6 +45,12 @@ class Config {
     return envVar !== undefined ? envVar : this.config[index];
   }
 
+  // a server that offers the editor on some hostnames only takes players who may not add games to it,
+  // so no room on it may trace to disk or make the server fetch a link either
+  limitsEditing() {
+    return this.get('editorHosts') !== null;
+  }
+
   getClientConfig() {
     return Object.fromEntries(
       clientConfigKeys.map(key => [key, this.get(key)])

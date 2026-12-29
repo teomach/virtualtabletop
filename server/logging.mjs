@@ -5,8 +5,14 @@ class UserError extends Error {
   }
 }
 
+// a message can hold whatever a client sent, so it is cut to a length that still fits a stack trace
+function clip(text, length) {
+  text = String(text);
+  return text.length > length ? `${text.slice(0, length)}… (${text.length} characters)` : text;
+}
+
 function log(message) {
-  console.log(new Date().toISOString(), String(message).replace(/\n/g, '\\n'));
+  console.log(new Date().toISOString(), clip(message, 5000).replace(/\n/g, '\\n'));
 }
 
 // the last line before a failed startup exits - operators and log wrappers watch stderr for that
@@ -37,7 +43,7 @@ function errorHandler(err, req, res, next) {
 }
 
 function handleWebSocketException(func, args, e) {
-  logError(`WEBSOCKET ${func} - ${JSON.stringify(args)}`, e);
+  logError(`WEBSOCKET ${func} - ${clip(JSON.stringify(args), 1000)}`, e);
 }
 
 function handleGenericException(origin, e) {

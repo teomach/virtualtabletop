@@ -938,9 +938,9 @@ onLoad(function() {
 
   on('#gridOverlay', 'click', e=>e.target.id=='gridOverlay'&&showOverlay());
 
-  // where the editor is not offered, neither is adding or uploading a game
+  // where the editor is not offered, neither is adding or uploading a game, nor saving the room over one
   if(!editorIsOffered())
-    removeFromDOM('#editButton, #addState, #addGameHint, #variantAddOverlay div[icon=upload], #updateImageOverlay button[icon=upload]');
+    removeFromDOM('#editButton, #addState, #addGameHint, #variantAddOverlay div[icon=save], #variantAddOverlay div[icon=upload], #updateImageOverlay button[icon=upload]');
 
   on('#toolbar > img', 'click', e=>$('#statesButton').click());
 

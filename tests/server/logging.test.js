@@ -72,4 +72,11 @@ describe('server/logging.mjs', function() {
     expect(passed).toBe(true);
     expect(res.code).toBe(null);
   });
+
+  test('cuts what a client sent and keeps the stack trace', function() {
+    const { stdout } = captureConsole(_=>Logging.handleWebSocketException('loadState', { big: 'B'.repeat(1000000) }, new Error('broken')));
+    expect(stdout.length).toBeLessThan(6000);
+    expect(stdout).toMatch(/Error: broken/);
+    expect(captureConsole(_=>Logging.log('N'.repeat(1000000))).stdout.length).toBeLessThan(6000);
+  });
 });

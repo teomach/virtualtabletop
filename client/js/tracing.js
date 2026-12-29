@@ -209,7 +209,7 @@ onLoad(function() {
   on('#feedbackButton', 'click', openFeedbackOverlay);
 
   window.addEventListener('keydown', function(e) {
-    if(!jeEnabled && e.key == 'F9') {
+    if(!jeEnabled && e.key == 'F9' && editorIsOffered()) {
       if(e.ctrlKey)
         selectFile('TEXT').then(loadTraceFile).catch(e=>{
           if(e.message !== 'File selection cancelled.')

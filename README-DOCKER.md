@@ -113,7 +113,7 @@ When hosting a public server, you may want to use a custom public library. The g
 
 `ALLOWPUBLICLIBRARYEDITS` - Whether to allow public library edits through the app in every room. Defaults to `false`.
 
-`EDITORHOSTS` - The one hostname that offers the editor, for example `admin.example.com`. For several, or none, set `editorHosts` in `config.json` to a list. This hides the editor; it does not stop a player from changing the room by other means. Defaults to `null`, which offers it on every hostname.
+`EDITORHOSTS` - The one hostname that offers the editor, for example `admin.example.com`. For several, or none, set `editorHosts` in `config.json` to a list. This hides the editor; it does not stop a player from changing the room by other means. When it is set, no room can turn tracing on or load a game from a link, on any hostname; `FORCETRACING` still traces every room. Defaults to `null`, which offers it on every hostname.
 
 `MINIFYJAVASCRIPT` - Whether to minify the javascript. Defaults to `false`.
 

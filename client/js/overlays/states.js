@@ -861,7 +861,7 @@ function fillStateDetails(states, state, dom) {
   toggleClass($('#stateDetailsOverlay .buttons [icon=edit]'), 'hidden', !editable);
   toggleClass($('#stateDetailsOverlay .buttons [icon=delete]'), 'hidden', !deletable);
   toggleClass($('#stateDetailsOverlay .buttons [icon=edit_off]'), 'hidden', editable || deletable);
-  toggleClass($('#stateDetailsOverlay .buttons [icon=link]'), 'hidden', !!state.savePlayers);
+  toggleClass($('#stateDetailsOverlay .buttons [icon=link]'), 'hidden', !!state.savePlayers || !state.publicLibrary && !state.link && !editorIsOffered());
   toggleClass($('#stateDetailsOverlay .buttons [icon=link_off]'), 'hidden', !state.link);
   toggleClass($('#stateDetailsOverlay .buttons [icon=settings]'), 'hidden', !state.savePlayers);
 
@@ -942,6 +942,8 @@ function fillStateDetails(states, state, dom) {
     $('[icon=save]', vEntry).onclick = function(e) {
       createTempState(e, 'save', [...$a('#stateDetailsOverlay .variant')].indexOf(vEntry), $a('button', vEntry));
     };
+    if(!editorIsOffered())
+      removeFromDOM($('[icon=save]', vEntry));
     $('[icon=north]', vEntry).onclick = function() {
       variantOperationQueue.push({
         operation: 'up',
@@ -995,7 +997,7 @@ function fillStateDetails(states, state, dom) {
     }
   };
   $('#variantAddOverlay button[icon=close]').onclick = _=>showStatesOverlay(detailsOverlay);
-  $('#variantAddOverlay button[icon=save]').onclick = async function(e) {
+  for(const button of $a('#variantAddOverlay button[icon=save]')) button.onclick = async function(e) {
     const variantID = $a('#stateDetailsOverlay .variant').length;
     await createTempState(e, 'create', variantID, $a('#variantAddOverlay div button'));
     showStatesOverlay(detailsOverlay);

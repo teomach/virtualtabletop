@@ -4,6 +4,8 @@ import path from 'path';
 import { jest } from '@jest/globals'; // the ES module build has no globals of its own
 
 import Room from '../../server/room.mjs';
+import Player from '../../server/player.mjs';
+import FileLoader from '../../server/fileloader.mjs';
 import Config from '../../server/config.mjs';
 import Statistics from '../../server/statistics.mjs';
 import { VERSION } from '../../server/fileupdater.mjs';
@@ -437,5 +439,55 @@ describe('server/room.mjs', function() {
     jest.advanceTimersByTime(5000);
     expect(room.unload).toHaveBeenCalled();
     jest.useRealTimers();
+  });
+
+  describe('a server that offers the editor on some hostnames only', function() {
+    let config;
+
+    beforeEach(function() {
+      config = Config.config;
+      Config.config = { ...config, editorHosts: [ 'admin.example.com' ] };
+    });
+
+    afterEach(function() {
+      Config.config = config;
+    });
+
+    test('a player cannot turn tracing on, nor does a room saved with it trace', function() {
+      for(const meta of [ {}, { tracingEnabled: true } ]) {
+        const room = tracingRoom(meta);
+        Player.prototype.trace.call({ room, name: 'Player' }, 'client', { type: 'enable' });
+        room.trace('unload', {});
+      }
+      expect(fs.readdirSync(directory).filter(f=>f.match(/\.trace$/))).toEqual([]);
+    });
+
+    test('forceTracing still traces', function() {
+      Config.config.forceTracing = true;
+      const room = tracingRoom({});
+      room.traceIsEnabled(true);
+      room.trace('unload', {});
+      expect(readTraceFile()[0].source).toEqual('init');
+    });
+
+    test('a link is refused before anything is fetched', async function() {
+      const fetched = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('fetched'));
+      try {
+        await expect(FileLoader.readStatesFromLink('http://127.0.0.1:8272/createTempState/room')).rejects.toThrow('does not load games from links');
+        expect(fetched).not.toHaveBeenCalled();
+      } finally {
+        fetched.mockRestore();
+      }
+    });
+  });
+
+  test('a delta changes widgets, never the data of the room or the prototype of its objects', function() {
+    const room = tracingRoom({ players: {} });
+    room.state.a = { id: 'a', x: 1 };
+    const sender = new Player({ addMessageHandler() {}, addCloseHandler() {}, toClient() {} }, 'Player', room);
+    sender.receiveDelta(JSON.parse('{"id":0,"s":{"a":{"x":2},"_meta":{"returnServer":"http://127.0.0.1"},"__proto__":{"returnServer":"http://127.0.0.1"}}}'));
+    expect(room.state.a.x).toEqual(2);
+    expect(room.state._meta).toEqual({ players: {} });
+    expect({}.returnServer).toBeUndefined();
   });
 });
