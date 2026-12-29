@@ -346,9 +346,13 @@ function updateEmptyLibraryHint() {
   const hasPublicLibrary = Object.keys(config.libraries || {}).length > 0;
   $('#emptyLibrary').style.display = isEmpty ? 'block' : 'none';
   if(isEmpty) {
-    $('#emptyLibrary').innerHTML = hasPublicLibrary
-      ? 'Your personal game library is currently empty.<br>Use the stars below to pin public library games, use the "Add game" button above or drag VTT files here.'
-      : 'Your personal game library is currently empty.<br>Use the "Add game" button above or drag VTT files here.';
+    const ways = [];
+    if(hasPublicLibrary)
+      ways.push('use the stars below to pin public library games');
+    if(editorIsOffered())
+      ways.push('use the "Add game" button above or drag VTT files here');
+    const hint = ways.join(', ');
+    $('#emptyLibrary').innerHTML = 'Your personal game library is currently empty.' + (hint && `<br>${hint[0].toUpperCase()}${hint.slice(1)}.`);
   }
   $('#emptyLibraryByFilter').style.display = $('#statesList > div:nth-of-type(2) .visible.roomState') || isEmpty ? 'none' : 'block';
 }
@@ -439,7 +443,7 @@ function loadGameFromURLproperties(states) {
       toServer('loadState', { stateID: targetStateID, variantID: match[3] || 0 });
     else
       console.error(`Tried to load library game from a legacy URL but could not find ID ${targetStateID}.`);
-  } else if(urlProperties.load && !loadedFromURLproperties) {
+  } else if(urlProperties.load && !loadedFromURLproperties && editorIsOffered()) {
     addState(null, 'link', urlProperties.load);
     loadedFromURLproperties = true;
   } else if(urlProperties.load) {
@@ -700,7 +704,8 @@ function fillStatesList(states, starred, activeState, returnServer, activePlayer
 
   categories['Game Shelf'].insertBefore(emptyLibrary, $('.list', categories['Game Shelf']));
   categories['Game Shelf'].insertBefore(emptyLibraryByFilter, $('.list', categories['Game Shelf']));
-  $('.buttons', categories['Game Shelf']).appendChild(addButton);
+  if(addButton)
+    $('.buttons', categories['Game Shelf']).appendChild(addButton);
   updateEmptyLibraryHint();
 
   const libraryTypes = Object.keys(config.libraries);
@@ -998,7 +1003,7 @@ function fillStateDetails(states, state, dom) {
     const vEntry = addVariant(variantID, emptyVariant);
     enableEditing(vEntry, emptyVariant);
   };
-  $('#variantAddOverlay button[icon=upload]').onclick = function(e) {
+  for(const button of $a('#variantAddOverlay button[icon=upload]')) button.onclick = function(e) {
     loadZipLibrary();
     selectVTTfile(function(f) {
       $('#stateDetailsOverlay').classList.add('uploading');
@@ -1269,7 +1274,7 @@ async function updateImage(currentImage, noImageText) {
 
     $('button[icon=image_not_supported]', o).innerText = noImageText || 'Use no image';
 
-    $('button[icon=upload]', o).onclick = async function() {
+    for(const button of $a('button[icon=upload]', o)) button.onclick = async function() {
       $('input', o).value = await uploadAsset();
       $('img.current', o).src = mapAssetURLs($('input', o).value);
     };
@@ -1387,14 +1392,14 @@ onLoad(function() {
   // board its new size, so it would decide on the old one - setScale() calls it itself instead.
   window.addEventListener('resize', updateFilterOverflow);
   document.addEventListener('dragover', function(e) {
-    if($('#statesOverlay').style.display == 'flex' && e.dataTransfer.types.includes('Files')) {
+    if(editorIsOffered() && $('#statesOverlay').style.display == 'flex' && e.dataTransfer.types.includes('Files')) {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
       $('#statesButton').click();
     }
   });
   document.addEventListener('drop', function(e) {
-    if(e.dataTransfer.files.length) {
+    if(editorIsOffered() && e.dataTransfer.files.length) {
       e.preventDefault();
       loadZipLibrary();
       for(const file of e.dataTransfer.files)
