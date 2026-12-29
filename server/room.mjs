@@ -1451,6 +1451,8 @@ export default class Room {
   }
 
   traceIsEnabled(setEnabled) {
+    if(Config.limitsEditing() && !Config.get('forceTracing'))
+      return false;
     if(setEnabled && this.state && this.state._meta) {
       this.state._meta.tracingEnabled = true;
 

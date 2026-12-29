@@ -89,6 +89,12 @@ export default class Player {
   }
 
   receiveDelta(delta) {
+    // a delta changes widgets: the room's own data is the server's, and __proto__ would reach every
+    // object in it
+    for(const key of [ '_meta', '__proto__' ])
+      if(delta.s)
+        delete delta.s[key];
+
     if(this.waitingForStateConfirmation) {
       this.trace('receiveDelta', { status: 'waitingForStateConfirmation', delta });
       return;
